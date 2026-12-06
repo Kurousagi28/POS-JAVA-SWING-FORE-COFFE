@@ -1,5 +1,6 @@
 # Build & Compiled Java
 *.class
+bin/
 build/
 dist/
 target/

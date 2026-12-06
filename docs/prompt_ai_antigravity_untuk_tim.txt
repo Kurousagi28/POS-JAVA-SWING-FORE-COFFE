@@ -1,0 +1,86 @@
+====================================================================
+PANDUAN & PROMPT AI ANTIGRAVITY IDE - PROYEK POS JAVA SWING (3 ROLE)
+====================================================================
+
+CARA PAKAI UNTUK TIM (HABI, HAIKAL, GIFFA, AGUNG):
+1. Pastikan database sudah berjalan (Docker: `docker compose up -d` atau import `Database/db_pos_app.sql` ke XAMPP).
+2. Tarik kode terbaru dari branch main:
+   git pull origin main
+3. Pindah ke branch kerja masing-masing sebelum mulai ngoding:
+   - Habi  : git checkout -b feat/kiosk-habi
+   - Haikal: git checkout -b feat/kasir-haikal
+   - Giffa : git checkout -b feat/admin-giffa
+   - Agung : git checkout -b feat/ui-output-agung
+4. Buka panel chat AI di Antigravity IDE, lalu COPY-PASTE prompt sesuai bagian masing-masing di bawah ini.
+
+
+--------------------------------------------------------------------
+1. PROMPT UNTUK HABI (src/app_kiosk/ — App Pembeli / Kiosk)
+--------------------------------------------------------------------
+Baca @docs/PANDUAN_DAO.md serta seluruh kelas di @src/model/ dan @src/dao/.
+Saya bertugas membuat modul Kiosk (Self-Order Pembeli) di dalam package `src/app_kiosk/`.
+
+Aturan wajib:
+1. JANGAN menulis query SQL manual atau koneksi JDBC di kode UI. Gunakan hanya method dari `CategoryDAO`, `ProductDAO`, `ProductVariantDAO`, dan `OrderDAO`.
+2. JANGAN mengubah file apa pun di dalam `src/config/`, `src/model/`, dan `src/dao/`.
+
+Buatkan tampilan Java Swing modern untuk Kiosk dengan alur berikut:
+- Halaman awal/header untuk input Nama Pelanggan dan pilihan Tipe Pesanan (`DINE_IN` atau `TAKE_AWAY`).
+- Filter kategori menu menggunakan `CategoryDAO.getAllCategories(true)` dan daftar kartu/grid menu menggunakan `ProductDAO.getAllProducts(true)` atau `getProductsByCategory(id, true)`.
+- Saat menu diklik, tampilkan dialog pemilihan ukuran (`SMALL`, `REGULAR`, `LARGE`) beserta harga dari `ProductVariantDAO.getVariantsByProductId(idProduct, true)`, jumlah (qty), dan kolom catatan opsional.
+- Panel keranjang belanja di sisi kanan yang menghitung subtotal dan total harga secara otomatis, serta tombol hapus/ubah qty item.
+- Tombol Checkout yang memanggil `OrderDAO.simpanPesananKiosk(order, items)` lalu menampilkan pop-up nomor antrean (`kodeOrder`) agar pelanggan membayarnya di kasir, kemudian mereset keranjang untuk pelanggan berikutnya.
+
+
+--------------------------------------------------------------------
+2. PROMPT UNTUK HAIKAL (src/app_kasir/ — App Kasir / POS)
+--------------------------------------------------------------------
+Baca @docs/PANDUAN_DAO.md serta seluruh kelas di @src/model/ dan @src/dao/.
+Saya bertugas membuat modul Kasir (POS) di dalam package `src/app_kasir/`.
+
+Aturan wajib:
+1. JANGAN menulis query SQL manual atau koneksi JDBC di kode UI. Gunakan hanya method dari `UserDAO`, `ProductDAO`, `ProductVariantDAO`, dan `OrderDAO`.
+2. JANGAN mengubah file apa pun di dalam `src/config/`, `src/model/`, dan `src/dao/`.
+
+Buatkan aplikasi Java Swing untuk Kasir dengan fitur berikut:
+- Form Login menggunakan `UserDAO.login(username, password)`. Simpan objek `User` yang login sebagai sesi kasir aktif.
+- Dashboard Kasir dengan 2 tab/panel utama:
+  1. Daftar pesanan masuk dari Kiosk berstatus `"MENUNGGU_BAYAR"` menggunakan `OrderDAO.getOrdersByStatus("MENUNGGU_BAYAR")`. Saat baris order diklik, tampilkan rincian itemnya menggunakan `OrderDAO.getOrderItemsByOrderId(idOrder)`.
+  2. Daftar pesanan berstatus `"DIPROSES"` menggunakan `OrderDAO.getOrdersByStatus("DIPROSES")` dengan tombol "Selesaikan Pesanan" yang memanggil `OrderDAO.updateStatusPesanan(idOrder, "SELESAI")`.
+- Panel Pembayaran untuk order `"MENUNGGU_BAYAR"`: pilih metode bayar (`CASH`, `QRIS`, `DEBIT`), input uang bayar, hitung kembalian otomatis (validasi uang bayar tidak boleh kurang dari total), lalu tombol "Proses Bayar" yang memanggil `OrderDAO.prosesPembayaranKasir(idOrder, idKasir, uangBayar, uangKembalian, metodeBayar)`.
+
+
+--------------------------------------------------------------------
+3. PROMPT UNTUK GIFFA (src/app_admin/ — App Admin / Back-Office)
+--------------------------------------------------------------------
+Baca @docs/PANDUAN_DAO.md serta seluruh kelas di @src/model/ dan @src/dao/.
+Saya bertugas membuat modul Admin (Back-Office) di dalam package `src/app_admin/`.
+
+Aturan wajib:
+1. JANGAN menulis query SQL manual atau koneksi JDBC di kode UI. Gunakan hanya method dari `UserDAO`, `CategoryDAO`, `ProductDAO`, `ProductVariantDAO`, dan `OrderDAO`.
+2. JANGAN mengubah file apa pun di dalam `src/config/`, `src/model/`, dan `src/dao/`.
+
+Buatkan aplikasi Java Swing untuk Admin dengan fitur berikut:
+- Form Login menggunakan `UserDAO.login(username, password)` dan validasi bahwa `role` user adalah `"ADMIN"`.
+- Dashboard Admin menggunakan `JTabbedPane` yang berisi 4 halaman manajemen:
+  1. Manajemen Menu & Varian: Tabel daftar produk dari `ProductDAO.getAllProducts(false)` lengkap dengan form tambah/edit/hapus produk, update stok cepat (`updateStok`), dan panel kelola varian ukuran (`SMALL`, `REGULAR`, `LARGE`) beserta harganya menggunakan `ProductVariantDAO`.
+  2. Manajemen Kategori: Tabel dan form CRUD kategori menggunakan `CategoryDAO` (`getAllCategories(false)`).
+  3. Manajemen Pengguna: Tabel dan form CRUD akun `ADMIN` dan `KASIR` menggunakan `UserDAO`.
+  4. Riwayat & Laporan Transaksi: Tabel seluruh transaksi menggunakan `OrderDAO.getOrdersByStatus(null)`, filter status, dan tampilan detail item saat transaksi diklik lewat `OrderDAO.getOrderItemsByOrderId(idOrder)`.
+
+
+--------------------------------------------------------------------
+4. PROMPT UNTUK AGUNG (src/ui_output/ — Tema UI, Struk, & Laporan)
+--------------------------------------------------------------------
+Baca @docs/PANDUAN_DAO.md serta seluruh kelas di @src/model/ dan @src/dao/.
+Saya bertugas membuat komponen tema UI, cetak/preview struk pembayaran, dan export laporan penjualan di dalam package `src/ui_output/`.
+
+Aturan wajib:
+1. JANGAN menulis query SQL manual atau koneksi JDBC di kode UI. Gunakan hanya method dari `OrderDAO` dan objek `model`.
+2. JANGAN mengubah file apa pun di dalam `src/config/`, `src/model/`, dan `src/dao/`.
+3. Buat method-method ini bersifat `public static` atau mudah dipanggil dari modul `app_kasir` dan `app_admin`.
+
+Buatkan kelas-kelas utilitas berikut di `src/ui_output/`:
+- `ThemeHelper.java`: Method statis untuk mengatur tampilan Java Swing agar seragam, modern, bersih (palet warna kopi/hangat, padding tombol, styling `JTable` dan font).
+- `StrukDialog.java`: Dialog preview struk pembayaran bergaya thermal receipt (80mm) yang menerima `Order` dan `List<OrderItem>`, menampilkan header toko, kode order, kasir, rincian item + ukuran + catatan, total, bayar, kembalian, serta tombol Print (`Printable`) atau simpan struk ke file `.txt`/PDF.
+- `LaporanExporter.java`: Kelas untuk mengambil data order selesai via `OrderDAO.getOrdersByStatus("SELESAI")` dan mengekspor rekap laporan penjualan ke file `.csv` menggunakan `JFileChooser`.
