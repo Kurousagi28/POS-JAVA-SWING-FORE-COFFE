@@ -1,0 +1,18 @@
+# Build & Compiled Java
+*.class
+build/
+dist/
+target/
+out/
+
+# IDE (NetBeans, IntelliJ, VS Code)
+nbproject/private/
+.idea/
+*.iml
+.vscode/
+
+# File Lokal & OS
+.env
+db.properties
+.DS_Store
+Thumbs.db
